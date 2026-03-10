@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/api/generar", "destination": "/api/generar.py" }
+  ]
+}

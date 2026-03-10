@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte Técnico — GTI-F-132</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0ede8;--surface:#fefcf9;--border:#ccc5b5;--accent:#404040;--text:#1a1a18;--muted:#7a7468;--input-bg:#fffdf9;--focus:#4a7c50}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:36px 16px 80px}
+.page-top{text-align:center;margin-bottom:32px}
+.page-top h1{font-family:"DM Serif Display",serif;font-size:clamp(24px,4vw,36px);color:var(--accent);margin-bottom:4px}
+.page-top p{color:var(--muted);font-size:13px}
+.card{max-width:900px;margin:0 auto;background:var(--surface);border-radius:16px;border:1px solid var(--border);box-shadow:0 4px 24px rgba(0,0,0,.09);overflow:hidden}
+.sec-hdr{background:var(--accent);color:#fff;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;padding:10px 28px}
+.date-section{padding:20px 28px;border-bottom:1px solid var(--border);background:#f8f5f0}
+.date-row{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.date-label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase;flex:1;min-width:140px}
+.date-toggle{display:flex;gap:8px}
+.date-toggle button{font-family:"DM Sans",sans-serif;font-size:12px;font-weight:600;padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .18s}
+.date-toggle button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.date-fields{display:flex;gap:10px;align-items:flex-end}
+.date-unit{display:flex;flex-direction:column;gap:4px;align-items:center}
+.date-unit label{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.date-unit input{font-family:"DM Sans",sans-serif;font-size:16px;font-weight:600;text-align:center;width:60px;padding:7px 6px;border:1.5px solid var(--border);border-radius:9px;background:var(--input-bg);color:var(--text);outline:none;transition:border-color .18s,box-shadow .18s}
+.date-unit input[name=year]{width:76px}
+.date-unit input:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(74,124,80,.12)}
+.date-unit input:disabled{background:#eae7e1;color:var(--muted);cursor:not-allowed}
+.form-section{padding:22px 28px 18px;border-bottom:1px solid var(--border)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.field label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.field input,.field textarea{font-family:"DM Sans",sans-serif;font-size:14px;color:var(--text);background:var(--input-bg);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;outline:none;resize:vertical;transition:border-color .18s,box-shadow .18s}
+.field input:focus,.field textarea:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(74,124,80,.11)}
+.field textarea{min-height:90px}
+.field textarea.tall{min-height:120px}
+.equip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 16px}
+.equip-grid .field{margin-bottom:0}
+.diag-row{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;margin-bottom:10px}
+.diag-row label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);text-align:right;padding-right:8px}
+.diag-row input{font-family:"DM Sans",sans-serif;font-size:14px;color:var(--text);background:var(--input-bg);border:1.5px solid var(--border);border-radius:9px;padding:8px 12px;outline:none;transition:border-color .18s,box-shadow .18s}
+.diag-row input:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(74,124,80,.11)}
+.diag-detail-row{display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:start}
+.diag-detail-row label{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);text-align:right;padding-right:8px;padding-top:10px}
+.diag-detail-row textarea{font-family:"DM Sans",sans-serif;font-size:14px;color:var(--text);background:var(--input-bg);border:1.5px solid var(--border);border-radius:9px;padding:8px 12px;outline:none;resize:vertical;min-height:80px;transition:border-color .18s,box-shadow .18s}
+.diag-detail-row textarea:focus{border-color:var(--focus);box-shadow:0 0 0 3px rgba(74,124,80,.11)}
+.form-footer{padding:22px 28px;background:#f5f2ec;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:flex-end;gap:14px;flex-wrap:wrap}
+.hint{font-size:12px;color:var(--muted);flex:1}
+.btn-dl{display:flex;align-items:center;gap:9px;background:var(--accent);color:#fff;border:none;border-radius:11px;padding:12px 26px;font-family:"DM Sans",sans-serif;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18);transition:background .18s,transform .14s}
+.btn-dl:hover{background:#585858;transform:translateY(-1px)}
+.btn-dl:active{transform:translateY(0)}
+.btn-dl:disabled{opacity:.5;cursor:not-allowed;transform:none}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);background:#2b4a2e;color:#fff;padding:11px 22px;border-radius:30px;font-size:13px;font-weight:500;pointer-events:none;opacity:0;transition:opacity .3s,transform .3s;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:600px){.form-section{padding:18px 16px 14px}.equip-grid{grid-template-columns:1fr 1fr}.diag-row,.diag-detail-row{grid-template-columns:1fr}.diag-row label,.diag-detail-row label{text-align:left;padding-top:0}.date-section{padding:16px}}
+</style>
+</head>
+<body>
+<div class="page-top">
+  <h1>Reporte Técnico</h1>
+  <p>Gestión de Tecnologías de la Información &nbsp;·&nbsp; GTI-F-132 &nbsp;·&nbsp; Versión 05</p>
+</div>
+<div class="card">
+  <div class="date-section">
+    <div class="date-row">
+      <span class="date-label">Fecha del reporte</span>
+      <div class="date-toggle">
+        <button id="btn-hoy" class="active" onclick="setHoy()">Hoy</button>
+        <button id="btn-otro" onclick="setOtro()">Otra fecha</button>
+      </div>
+      <div class="date-fields">
+        <div class="date-unit"><label>Día</label><input type="number" id="dia" name="day" min="1" max="31" disabled></div>
+        <div class="date-unit"><label>Mes</label><input type="number" id="mes" name="month" min="1" max="12" disabled></div>
+        <div class="date-unit"><label>Año</label><input type="number" id="anio" name="year" min="2000" max="2100" disabled></div>
+      </div>
+    </div>
+  </div>
+  <div class="sec-hdr">1. Datos Básicos</div>
+  <div class="form-section">
+    <div class="field"><label>Nombre de Usuario</label><input type="text" id="nombre_usuario" placeholder="Nombre completo del usuario"></div>
+    <div class="field"><label>Nombre Jefe Inmediato</label><input type="text" id="nombre_jefe" placeholder="Nombre del jefe inmediato"></div>
+    <div class="field"><label>Descripción de la solicitud</label><textarea id="descripcion" class="tall" placeholder="Describa la solicitud técnica en detalle…"></textarea></div>
+  </div>
+  <div class="sec-hdr">2. Datos del Equipo Reportado</div>
+  <div class="form-section">
+    <div class="equip-grid">
+      <div class="field"><label>Componente</label><input type="text" id="componente"></div>
+      <div class="field"><label>Marca</label><input type="text" id="marca"></div>
+      <div class="field"><label>Modelo</label><input type="text" id="modelo"></div>
+      <div class="field"><label>Serial</label><input type="text" id="serial"></div>
+      <div class="field"><label>Placa SENA</label><input type="text" id="placa"></div>
+      <div class="field"><label>Tipo de parte</label><input type="text" id="tipo_parte"></div>
+      <div class="field"><label>Número de parte</label><input type="text" id="num_parte"></div>
+      <div class="field"><label>Especificación parte</label><input type="text" id="espec_parte"></div>
+    </div>
+  </div>
+  <div class="sec-hdr">4. Detalle de la Solicitud</div>
+  <div class="form-section">
+    <div class="field" style="margin-bottom:20px">
+      <label>Diagnóstico</label>
+      <div class="diag-row"><label>Disco duro:</label><input type="text" id="diag_hdd"></div>
+      <div class="diag-row"><label>Procesador:</label><input type="text" id="diag_cpu"></div>
+      <div class="diag-row"><label>Memorias RAM:</label><input type="text" id="diag_ram"></div>
+      <div class="diag-detail-row"><label>Detalle:</label><textarea id="diag_detalle" placeholder="Descripción adicional…"></textarea></div>
+    </div>
+    <div class="field"><label>Causas del daño</label><textarea id="causas" class="tall" placeholder="Describa las causas identificadas…"></textarea></div>
+    <div class="field"><label>Recomendación</label><textarea id="recomendacion" class="tall" placeholder="Escriba las recomendaciones técnicas…"></textarea></div>
+  </div>
+  <div class="form-footer">
+    <p class="hint">Estructura idéntica a la plantilla GTI-F-132 original.</p>
+    <button class="btn-dl" id="btnDl" onclick="descargar()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Descargar Reporte
+    </button>
+  </div>
+</div>
+<div id="toast">✓ Reporte descargado correctamente</div>
+<script>
+const now=new Date();
+function setHoy(){
+  document.getElementById("dia").value=now.getDate();
+  document.getElementById("mes").value=now.getMonth()+1;
+  document.getElementById("anio").value=now.getFullYear();
+  ["dia","mes","anio"].forEach(id=>document.getElementById(id).disabled=true);
+  document.getElementById("btn-hoy").classList.add("active");
+  document.getElementById("btn-otro").classList.remove("active");
+}
+function setOtro(){
+  ["dia","mes","anio"].forEach(id=>document.getElementById(id).disabled=false);
+  document.getElementById("btn-otro").classList.add("active");
+  document.getElementById("btn-hoy").classList.remove("active");
+  document.getElementById("dia").focus();
+}
+setHoy();
+function v(id){return(document.getElementById(id)?.value||"").trim()}
+async function descargar(){
+  const btn=document.getElementById("btnDl");
+  btn.disabled=true;
+  btn.innerHTML="Generando...";
+  try{
+    const body={
+      dia:v("dia")||String(now.getDate()),
+      mes:v("mes")||String(now.getMonth()+1),
+      anio:v("anio")||String(now.getFullYear()),
+      nombre_usuario:v("nombre_usuario"), nombre_jefe:v("nombre_jefe"),
+      descripcion:v("descripcion"),
+      componente:v("componente"), marca:v("marca"),
+      modelo:v("modelo"),        serial:v("serial"),
+      placa:v("placa"),          tipo_parte:v("tipo_parte"),
+      num_parte:v("num_parte"),  espec_parte:v("espec_parte"),
+      diag_hdd:v("diag_hdd"),   diag_cpu:v("diag_cpu"),
+      diag_ram:v("diag_ram"),   diag_detalle:v("diag_detalle"),
+      causas:v("causas"),        recomendacion:v("recomendacion")
+    };
+    const resp=await fetch("/api/generar",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(body)
+    });
+    if(!resp.ok)throw new Error("Error "+resp.status);
+    const blob=await resp.blob();
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;
+    const d=body.anio+"-"+String(body.mes).padStart(2,"0")+"-"+String(body.dia).padStart(2,"0");
+    a.download="Reporte_Tecnico_"+d+".xlsx";
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    const t=document.getElementById("toast");
+    t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000);
+  }catch(e){
+    alert("Error al generar el reporte: "+e.message);
+  }finally{
+    btn.disabled=false;
+    btn.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Descargar Reporte';
+  }
+}
+</script>
+</body>
+</html>
